@@ -39,7 +39,8 @@ public class MagicConchItem extends Item {
         boolean hurtRelations = false;
         if (i > 25) {
             if(ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.TAXING_BELLOW, stack) > 0){
-                stack.setDamageValue(Math.min(0, stack.getDamageValue() - 1));
+                // comunidad: Taxing Bellow promises "does not decrease durability"; the original
+                // setDamageValue(Math.min(0, damage - 1)) always set damage to 0 (full repair). Leave it as it is.
                 hurtRelations = true;
             }else{
                 stack.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
@@ -53,9 +54,11 @@ public class MagicConchItem extends Item {
                 int maxKnights = 2 + randomSource.nextInt(1);
                 int maxMage = 1 + randomSource.nextInt(1);
                 if(chartingLevel > 0){
-                    maxNormal += randomSource.nextInt(Math.max(chartingLevel - 1, 2));
-                    maxKnights += randomSource.nextInt(Math.max(chartingLevel - 2, 0));
-                    maxMage += randomSource.nextInt(Math.max(chartingLevel - 3, 0));
+                    // comunidad: nextInt(0) throws IllegalArgumentException, so Charting Call I-III summoned
+                    // nobody. A bound of 0 now adds 0, as the Math.max(..., 0) clamps intended.
+                    maxNormal += nextIntOrZero(randomSource, Math.max(chartingLevel - 1, 2));
+                    maxKnights += nextIntOrZero(randomSource, Math.max(chartingLevel - 2, 0));
+                    maxMage += nextIntOrZero(randomSource, Math.max(chartingLevel - 3, 0));
                 }
                 int normal = 0;
                 int knights = 0;
@@ -97,6 +100,11 @@ public class MagicConchItem extends Item {
             }
         }
 
+    }
+
+    // comunidad: RandomSource.nextInt that returns 0 for a bound <= 0 instead of throwing.
+    private static int nextIntOrZero(RandomSource random, int bound) {
+        return bound > 0 ? random.nextInt(bound) : 0;
     }
 
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

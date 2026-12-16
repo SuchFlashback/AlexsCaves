@@ -111,7 +111,9 @@ public class SeaStaffItem extends Item {
             if (ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SEAPAIRING, stack) > 0 && !using) {
                 if (level.random.nextFloat() < 0.02F) {
                     if (entity.isInWaterRainOrBubble()) {
-                        stack.setDamageValue(Math.min(0, stack.getDamageValue() - 1));
+                        // comunidad: was Math.min(0, damage - 1), which always set damage to 0 (full repair at once).
+                        // Seapairing promises to "occasionally regain durability": repair 1 point, down to 0.
+                        stack.setDamageValue(Math.max(0, stack.getDamageValue() - 1));
                     }
                 }
             }
